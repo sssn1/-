@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>本地 CLIP 自動圖片歸類工具｜人工智慧導論 期末報告</title>
-  <meta name="description" content="使用本地端 OpenCLIP 零樣本影像分類模型，完全離線自動辨識並歸類圖片至中文資料夾。含互動成果展示、門檻模擬、技術與困難解析及問題洞察。" />
+  <title>本地自動圖片歸類工具｜人工智慧導論 期末報告</title>
+  <meta name="description" content="使用本地端看圖懂文字的影像辨識工具，完全離線自動辨識並歸類圖片至中文資料夾。含互動成果展示、門檻模擬、製作方法與困難解析及問題洞察。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
@@ -1418,7 +1418,8 @@
       font-size: 13px;
       line-height: 1.65;
       color: #7dd3fc;
-      word-break: break-all;
+      word-break: normal;
+      overflow-wrap: break-word;
       margin-bottom: 12px;
     }
 
@@ -1556,9 +1557,9 @@
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="#top" class="brand">
-        <div class="brand-icon">CLIP</div>
+        <div class="brand-icon">圖</div>
         <div>
-          <div class="brand-title">本地 CLIP 自動圖片歸類工具</div>
+          <div class="brand-title">本地自動圖片歸類工具</div>
           <div class="brand-sub">人工智慧導論｜期末專題展示</div>
         </div>
       </a>
@@ -1580,9 +1581,9 @@
             <span class="dot"></span>
             淡江大學｜人工智慧導論 期末報告作品（116/1/10 前繳交）
           </div>
-          <h1>本地 <span>CLIP 自動圖片歸類</span>工具</h1>
+          <h1>本地<span>自動圖片歸類</span>工具</h1>
           <p class="hero-desc">
-            使用本地端執行的 OpenCLIP 零樣本（Zero-Shot）影像分類模型，自動辨識圖片內容並安全移動至中文分類資料夾。完全離線運作、不需要雲端 API 金鑰，兼顧分類準確度與個人隱私。
+            使用在自己電腦執行的影像辨識模型，不用先訓練就能自動看懂圖片內容並安全搬進中文分類資料夾。完全離線運作、不用申請雲端帳號或付費金鑰，兼顧分類準確度與個人隱私。
           </p>
           <div class="hero-actions">
             <a href="#demo" class="btn btn-primary">1. 先看作品成果展示 ↓</a>
@@ -1606,18 +1607,18 @@
           </div>
           <div class="kpi-card" style="--kpi-color: var(--primary);">
             <div class="kpi-value">0.26 s</div>
-            <div class="kpi-label">批次推論耗時</div>
-            <div class="kpi-note" id="heroBatchNote">純 CPU 環境（3.83 batch/s）批次完成 6 張分類</div>
+            <div class="kpi-label">批次辨識耗時</div>
+            <div class="kpi-note" id="heroBatchNote">純處理器環境（每秒 3.83 批）完成 6 張分類</div>
           </div>
           <div class="kpi-card" style="--kpi-color: var(--indigo);">
             <div class="kpi-value">100%</div>
             <div class="kpi-label">本地離線與隱私</div>
-            <div class="kpi-note">權重快取後斷網可用，私人照片絕不外傳</div>
+            <div class="kpi-note">模型下載後斷網可用，私人照片絕不外傳</div>
           </div>
           <div class="kpi-card" style="--kpi-color: var(--accent);">
             <div class="kpi-value">6 / 6</div>
-            <div class="kpi-label">單元測試通過</div>
-            <div class="kpi-note">sort (4 項) + flatten (2 項) 離線驗證通過</div>
+            <div class="kpi-label">自動測試通過</div>
+            <div class="kpi-note">分類 (4 項) + 還原 (2 項) 離線驗證通過</div>
           </div>
         </div>
       </div>
@@ -1653,7 +1654,7 @@
         <div class="controls-bar">
           <div class="slider-group">
             <label for="thresholdSlider">
-              <span>即時調整信心門檻 <code>min_confidence</code></span>
+              <span>即時調整信心門檻</span>
               <span class="slider-value mono" id="thresholdVal">0.25 (25%)</span>
             </label>
             <input type="range" id="thresholdSlider" min="0" max="1" step="0.01" value="0.25" />
@@ -1661,7 +1662,7 @@
               目前預設值 0.25：高於門檻歸入預測分類，低於門檻自動移至「未分類/」避免誤分。
             </div>
           </div>
-          <label class="toggle-edge" title="額外加入一張低信心虛擬案例，方便 Demo 門檻保護效果">
+          <label class="toggle-edge" title="額外加入一張低信心虛擬案例，方便展示門檻保護效果">
             <input type="checkbox" id="toggleEdgeCase" />
             額外顯示低信心模擬案例（0.18）
           </label>
@@ -1714,22 +1715,22 @@
           <div class="feature-card">
             <div class="feature-icon" style="background: var(--primary-soft); color: var(--primary);">🛡️</div>
             <h3>低信心門檻保護</h3>
-            <p>Softmax 最高信心分數低於 <code>min_confidence</code>（預設 0.25）時，自動歸入 <code>未分類/</code>，避免硬猜造成誤分類。</p>
+            <p>最高信心分數低於門檻（預設 0.25）時，自動歸入「未分類」資料夾，避免硬猜造成分錯。</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon" style="background: var(--teal-soft); color: var(--teal);">📑</div>
             <h3>檔名衝突自動改名</h3>
-            <p>若目標資料夾已存在同名檔案，自動加上 <code>_1</code>、<code>_2</code> 後綴（例如 <code>a_1.png</code>），絕不覆蓋原始圖片。</p>
+            <p>若目標資料夾已存在同名檔案，自動在後面加上 <code>_1</code>、<code>_2</code>，絕不覆蓋原本的圖片。</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon" style="background: var(--accent-soft); color: var(--accent);">🧩</div>
             <h3>損壞檔案容錯機制</h3>
-            <p>遇毀損或無法讀取的檔案時自動攔截例外並記錄為 <code>error</code>，不中斷其餘批次圖片的分類流程。</p>
+            <p>遇到毀損或打不開的檔案時自動略過並記錄錯誤，不會中斷其他圖片的分類流程。</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon" style="background: var(--indigo-soft); color: var(--indigo);">📊</div>
-            <h3>EXIF 轉正 &amp; CSV 報表</h3>
-            <p>讀取時自動套用 <code>EXIF</code> 旋轉修正並轉為 RGB；可加 <code>--report</code> 輸出 <code>utf-8-sig</code> 編碼報表供 Excel 開啟。</p>
+            <h3>自動轉正與表格報表</h3>
+            <p>讀取時自動把歪掉的手機直拍照轉正；也能匯出試算表開啟不會亂碼的分類報表。</p>
           </div>
         </div>
       </div>
@@ -1741,9 +1742,9 @@
         <div class="section-head">
           <div>
             <div class="section-eyebrow eyebrow-teal">第二部分｜再說明製作方法與過程困難</div>
-            <h2 class="section-title">系統架構、工具選型與開發困難解析</h2>
+            <h2 class="section-title">系統架構、使用工具與開發困難解析</h2>
             <p class="section-sub">
-              這支工具核心建立在 OpenCLIP 的圖文對比學習（Contrastive Language-Image Pretraining）能力之上，無需自己收集訓練集與微調模型，即可透過提示詞直接分類任意自訂主題。
+              這支工具核心建立在「看圖懂文字」的開源影像辨識模型上，不用自己收集資料或重新訓練，只要寫好分類描述就能直接辨識各種主題。
             </p>
           </div>
         </div>
@@ -1751,57 +1752,57 @@
         <!-- Tech Stack -->
         <div class="stack-grid">
           <div class="stack-item">
-            <div class="stack-name">Python 3.13 + argparse</div>
-            <div class="stack-role">CLI 參數設計、檔案處理與型別註記</div>
+            <div class="stack-name">程式語言與指令介面</div>
+            <div class="stack-role">設計操作參數、檔案自動搬移與整理邏輯</div>
           </div>
           <div class="stack-item">
-            <div class="stack-name">OpenCLIP 4.3.0</div>
-            <div class="stack-role">ViT-B-32 / laion2b_s34b_b79k 零樣本推論</div>
+            <div class="stack-name">圖文辨識開源模型</div>
+            <div class="stack-role">免訓練、直接看懂圖片並比對文字描述</div>
           </div>
           <div class="stack-item">
-            <div class="stack-name">PyTorch 2.13.0+cpu</div>
-            <div class="stack-role">張量運算、批次推理與自動偵測 CPU/CUDA</div>
+            <div class="stack-name">深度學習運算引擎</div>
+            <div class="stack-role">處理批次影像計算，自動偵測處理器或顯示卡</div>
           </div>
           <div class="stack-item">
-            <div class="stack-name">Pillow / PyYAML / tqdm</div>
-            <div class="stack-role">影像 EXIF 轉正、分類設定檔與進度條</div>
+            <div class="stack-name">圖片與設定檔套件</div>
+            <div class="stack-role">手機照片自動轉正、讀取分類設定與進度條</div>
           </div>
         </div>
 
         <!-- 5-Step Architecture -->
         <div class="flow-grid">
           <div class="flow-step">
-            <span class="flow-num">STEP 1</span>
+            <span class="flow-num">步驟 1</span>
             <h4>掃描圖片檔案</h4>
-            <p>支援 7 種常見格式（jpg/png/webp/bmp/gif/tiff），自動排除分類資料夾防重複。</p>
+            <p>支援 7 種常見圖片格式，並自動跳過分類資料夾，避免重複整理。</p>
           </div>
           <div class="flow-step">
-            <span class="flow-num">STEP 2</span>
+            <span class="flow-num">步驟 2</span>
             <h4>影像前處理</h4>
-            <p>用 Pillow 開啟並執行 <code>exif_transpose</code> 轉正方向，統一轉為 RGB 與模型輸入尺寸。</p>
+            <p>開啟圖片並自動修正直拍照方向，統一轉成標準色彩格式與尺寸。</p>
           </div>
           <div class="flow-step">
-            <span class="flow-num">STEP 3</span>
-            <h4>提示詞集成編碼</h4>
-            <p>將每個中文分類下的多組英文 Prompt 轉成向量、正規化後取平均，提升穩定度。</p>
+            <span class="flow-num">步驟 3</span>
+            <h4>多句描述取平均</h4>
+            <p>把每個中文分類下的多組文字描述合併取平均，讓辨識結果更穩定。</p>
           </div>
           <div class="flow-step">
-            <span class="flow-num">STEP 4</span>
-            <h4>零樣本批次推論</h4>
-            <p>計算圖片與類別向量餘弦相似度，乘以 <code>100.0</code> 後做 Softmax 取得信心分數。</p>
+            <span class="flow-num">步驟 4</span>
+            <h4>免訓練批次辨識</h4>
+            <p>比較圖片與每個分類的相似度，再換算成百分比的信心分數。</p>
           </div>
           <div class="flow-step">
-            <span class="flow-num">STEP 5</span>
+            <span class="flow-num">步驟 5</span>
             <h4>安全歸類與報表</h4>
-            <p>比對門檻、防撞名改名、執行預覽/複製/移動，並依需求輸出 CSV 報表與摘要。</p>
+            <p>檢查門檻、避免同名覆蓋、執行預覽／複製／移動，並輸出統計報表。</p>
           </div>
         </div>
 
         <!-- Code highlights tabs -->
         <div class="code-panel">
           <div class="code-tabs" id="codeTabs">
-            <button type="button" class="code-tab active" data-code="ensemble">① Prompt Ensembling（多提示詞平均）</button>
-            <button type="button" class="code-tab" data-code="predict">② 餘弦相似度與信心分數</button>
+            <button type="button" class="code-tab active" data-code="ensemble">① 多句描述取平均</button>
+            <button type="button" class="code-tab" data-code="predict">② 相似度與信心分數</button>
             <button type="button" class="code-tab" data-code="safe">③ 防重複掃描與防覆蓋改名</button>
           </div>
           <div class="code-content">
@@ -1820,11 +1821,11 @@
             </div>
             <div class="challenge-row">
               <span class="tag-prob">困難</span>
-              <span>預設 <code>ViT-B-32</code> 主要以英文圖文對訓練，直接用中文單字當標籤容易判斷失準。</span>
+              <span>預設的辨識模型主要用英文資料訓練，直接用中文當分類名稱容易判斷失準。</span>
             </div>
             <div class="challenge-row">
               <span class="tag-sol">解法</span>
-              <span>在 <code>categories.yaml</code> 採用「中文資料夾名稱 + 多組英文提示詞」雙軌設計並做平均向量（Prompt Ensembling），同時保留切換多語言模型參數彈性。</span>
+              <span>在分類設定檔改用「中文資料夾名稱＋多組英文描述」雙軌設計並取平均，辨識更穩定，未來也能直接切換多語言模型。</span>
             </div>
           </div>
 
@@ -1835,26 +1836,26 @@
             </div>
             <div class="challenge-row">
               <span class="tag-prob">困難</span>
-              <span>Softmax 永遠會選出最高分的類別，即使模型根本不確定，仍可能硬把照片塞進錯的資料夾。</span>
+              <span>模型每次都一定會選出最高分的類別，就算看不懂，還是可能硬把照片塞進錯的資料夾。</span>
             </div>
             <div class="challenge-row">
               <span class="tag-sol">解法</span>
-              <span>加入可調式信心門檻 <code>min_confidence: 0.25</code>（可用 <code>-t</code> 覆蓋），未達標即送進 <code>未分類/</code>，兼顧自動化與人工覆核空間。</span>
+              <span>加入可調式信心門檻（預設 0.25），沒達標就自動放進「未分類」資料夾，留給人工確認。</span>
             </div>
           </div>
 
           <div class="challenge-card">
             <div class="challenge-top">
               <div class="challenge-num">3</div>
-              <h4>遞迴掃描與重複執行造成覆蓋或無限搬移</h4>
+              <h4>重複執行時容易無限搬移或覆蓋原檔</h4>
             </div>
             <div class="challenge-row">
               <span class="tag-prob">困難</span>
-              <span>當輸出位置也在來源資料夾內時，開啟 <code>-r</code> 遞迴可能會重複掃描已分類好的圖片，或覆蓋同名檔。</span>
+              <span>如果分類資料夾就在來源資料夾裡面，再跑一次可能會重複掃到已經分好的圖片，或是覆蓋同名檔案。</span>
             </div>
             <div class="challenge-row">
               <span class="tag-sol">解法</span>
-              <span>實作 <code>excluded_dirs</code> 排除所有目標分類資料夾；並寫 <code>resolve_unique_destination()</code> 在撞名時自動加 <code>_1</code>、<code>_2</code> 後綴。</span>
+              <span>程式會自動跳過分類資料夾，並在遇到同名檔案時自動加上 <code>_1</code>、<code>_2</code> 避免覆蓋。</span>
             </div>
           </div>
 
@@ -1865,26 +1866,26 @@
             </div>
             <div class="challenge-row">
               <span class="tag-prob">困難</span>
-              <span>部分 JPEG 含 EXIF 方向標記會導致影像橫躺影響判斷；混入損壞檔案則會直接拋出例外中止批次。</span>
+              <span>部分手機照片會橫躺影響辨識；混入打不開的損壞檔案，原本會讓整支程式直接當掉。</span>
             </div>
             <div class="challenge-row">
               <span class="tag-sol">解法</span>
-              <span>載入圖片時套用 <code>ImageOps.exif_transpose()</code> 並轉 RGB；以例外捕捉記為 <code>error</code> 狀態，讓後續所有圖片都能繼續處理。</span>
+              <span>讀取時自動把照片轉正並統一色彩格式；遇到壞檔只記錄錯誤並跳過，不影響其他照片繼續整理。</span>
             </div>
           </div>
 
           <div class="challenge-card wide">
             <div class="challenge-top">
               <div class="challenge-num">5</div>
-              <h4>單元測試耗時與重複 Demo 復原不便</h4>
+              <h4>反覆測試耗時與示範後復原不便</h4>
             </div>
             <div class="challenge-row">
               <span class="tag-prob">困難</span>
-              <span>若每次跑測試都要載入 600 MB 的 CLIP 權重會非常慢；正式搬移後要再次示範也得手動把圖片拉回外層。</span>
+              <span>如果每次測試都要重新載入大檔案模型會非常慢；正式搬移後想再示範一次，也得手動把圖片拉回外層。</span>
             </div>
             <div class="challenge-row">
               <span class="tag-sol">解法</span>
-              <span>在 <code>test_sort_images.py</code> 設計 <code>FakeClassifier</code>（透過像素 R 通道決定類別），讓 4 項關鍵邏輯測試在 0.163 秒離線完成；另外搭配 <code>flatten_images.py</code> 還原腳本，一鍵將子資料夾圖片搬回根目錄並清空空資料夾，方便反覆錄影展示。</span>
+              <span>寫了一個離線模擬測試器（不用載入真實模型），0.16 秒就能跑完邏輯測試；另外也寫了還原腳本，一鍵把圖片拉回外層並刪除空資料夾，方便反覆錄影展示。</span>
             </div>
           </div>
         </div>
@@ -1962,8 +1963,8 @@
             <p>當圖片量達到上百或上千張時，逐一點開肉眼判斷並拖進資料夾既花時間又缺乏一致性，也容易不小心覆蓋同名檔案。</p>
           </div>
           <div class="pain-card">
-            <h3>3. 雲端 AI 工具的隱私與費用疑慮</h3>
-            <p>若包含個資文件、發票收據、朋友合照，上傳至第三方雲端 API 不僅有外洩風險，還需申請金鑰並依張數計費。</p>
+            <h3>3. 雲端辨識工具的隱私與費用疑慮</h3>
+            <p>如果包含個資文件、發票收據或朋友合照，上傳到外部雲端服務不只有外洩風險，還需要申請帳號金鑰並依張數付費。</p>
           </div>
           <div class="pain-card">
             <h3>4. 傳統規則無法理解圖片「內容」</h3>
@@ -1979,8 +1980,8 @@
                 <th>比較項目</th>
                 <th>手動整理</th>
                 <th>傳統日期 / 檔名規則</th>
-                <th>雲端 AI 辨識 API</th>
-                <th class="highlight">本工具（本地 CLIP）</th>
+                <th>雲端辨識服務</th>
+                <th class="highlight">本工具（本地離線）</th>
               </tr>
             </thead>
             <tbody>
@@ -1989,7 +1990,7 @@
                 <td><span class="pill-good">可（但慢）</span></td>
                 <td><span class="pill-bad">不行</span></td>
                 <td><span class="pill-good">可</span></td>
-                <td class="highlight"><span class="pill-good">可（零樣本）</span></td>
+                <td class="highlight"><span class="pill-good">可（免訓練）</span></td>
               </tr>
               <tr>
                 <td><strong>隱私安全（離線運作）</strong></td>
@@ -1999,18 +2000,18 @@
                 <td class="highlight"><span class="pill-good">完全離線</span></td>
               </tr>
               <tr>
-                <td><strong>使用成本 / API 金鑰</strong></td>
+                <td><strong>使用成本／帳號金鑰</strong></td>
                 <td>人力時間成本高</td>
                 <td>免費</td>
                 <td>需綁卡與計費</td>
-                <td class="highlight"><span class="pill-good">免費、免金鑰</span></td>
+                <td class="highlight"><span class="pill-good">免費、免申請</span></td>
               </tr>
               <tr>
                 <td><strong>自訂分類彈性</strong></td>
                 <td>高</td>
                 <td>極低</td>
-                <td>需改寫提示詞</td>
-                <td class="highlight"><span class="pill-good">改 YAML 或 --labels</span></td>
+                <td>需改寫提示文字</td>
+                <td class="highlight"><span class="pill-good">改設定檔即可</span></td>
               </tr>
               <tr>
                 <td><strong>低信心與防覆蓋保護</strong></td>
@@ -2037,10 +2038,10 @@
           <div class="card">
             <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 10px;">🚀 未來可擴充方向</h3>
             <ul style="padding-left: 20px; font-size: 14px; color: var(--text-secondary); display: grid; gap: 7px;">
-              <li><strong>原生多語言模型</strong>：改搭 <code>xlm-roberta-base-ViT-B-32</code>，直接輸入中文提示詞免寫英文。</li>
-              <li><strong>視覺化桌面拖曳介面</strong>：結合 Gradio 或 Web 後端，拖進資料夾就能即時看分類縮圖與一鍵移動。</li>
-              <li><strong>重複與模糊圖片偵測</strong>：結合影像雜湊（pHash）與清晰度評分，順便清理廢片。</li>
-              <li><strong>GPU 批次加速</strong>：在支援 CUDA 的電腦自動啟用顯示卡，處理萬張相片更快速。</li>
+              <li><strong>支援多語言的模型</strong>：改成多語言版本，直接輸入中文描述就能分類，不用寫英文。</li>
+              <li><strong>視覺化拖曳網頁介面</strong>：做成直接把資料夾拖進去就能看到縮圖和一鍵分類的畫面。</li>
+              <li><strong>重複與模糊圖片偵測</strong>：自動比對相似圖片和清晰度，順便清理拍壞的照片。</li>
+              <li><strong>顯示卡批次加速</strong>：在支援加速的電腦自動啟用顯示卡，處理上萬張照片會更快。</li>
             </ul>
           </div>
         </div>
@@ -2108,7 +2109,7 @@
 
           <div class="cli-output-card">
             <div class="cli-output-head">
-              <span class="mono">Generated PowerShell Command</span>
+              <span class="mono">產生的指令</span>
               <button type="button" class="copy-btn" id="copyCliBtn">複製指令</button>
             </div>
             <div class="cli-cmd-box mono" id="cliCommand"></div>
@@ -2121,8 +2122,8 @@
 
   <footer>
     <div class="container">
-      本地 CLIP 自動圖片歸類工具｜淡江大學 人工智慧導論 期末報告展示頁面<br />
-      實測環境：Python 3.13・OpenCLIP 4.3.0・PyTorch 2.13.0+cpu・模型 ViT-B-32 (laion2b_s34b_b79k)
+      本地自動圖片歸類工具｜淡江大學 人工智慧導論 期末報告展示頁面<br />
+      實測環境：離線本地電腦執行（純處理器模式）
     </div>
   </footer>
 

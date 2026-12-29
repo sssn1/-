@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import shutil
 import sys
 from pathlib import Path
@@ -25,6 +26,15 @@ def resolve_unique_destination(target_dir: Path, filename: str) -> Path:
         if not candidate.exists():
             return candidate
         counter += 1
+
+
+def file_sha256(path: Path) -> str:
+    """計算檔案 SHA-256，用來判斷還原時是否為完全相同的重複副本。"""
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def should_skip_dir(path: Path, root: Path) -> bool:
@@ -55,11 +65,27 @@ def flatten_images(source_dir: Path, *, dry_run: bool = False) -> tuple[int, int
         image_paths.append(path)
 
     moved_count = 0
+    dedup_count = 0
     for src in image_paths:
+        base_dest = resolved_root / src.name
+        is_duplicate = (
+            base_dest.exists()
+            and base_dest.stat().st_size == src.stat().st_size
+            and file_sha256(base_dest) == file_sha256(src)
+        )
         if dry_run:
-            dest = resolved_root / src.name
-            print(f"[預覽] {src.relative_to(resolved_root)} -> {dest.name}")
-            moved_count += 1
+            if is_duplicate:
+                print(f"[預覽刪除重複副本] {src.relative_to(resolved_root)}（與 {base_dest.name} 相同）")
+                dedup_count += 1
+            else:
+                print(f"[預覽] {src.relative_to(resolved_root)} -> {base_dest.name}")
+                moved_count += 1
+            continue
+
+        if is_duplicate:
+            src.unlink()
+            print(f"[刪除重複副本] {src.relative_to(resolved_root)}（根目錄已存在相同 {base_dest.name}）")
+            dedup_count += 1
             continue
 
         dest = resolve_unique_destination(resolved_root, src.name)
