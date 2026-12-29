@@ -1,0 +1,32 @@
+# CLIP 模型設定
+model: "ViT-B-32"
+pretrained: "laion2b_s34b_b79k"
+
+# 最低信心分數門檻（Softmax 機率，0.0 ~ 1.0）
+# 若最高分類機率低於此門檻，圖片會被移至「未分類」資料夾；設為 0.0 則一律歸類至最高分類
+min_confidence: 0.25
+unknown_folder: "未分類"
+
+# 分類標籤設定
+# 格式為「目標資料夾名稱: [提示詞列表]」
+# 使用英文提示詞對標準 CLIP 模型通常能獲得最佳辨識準確率，資料夾仍可使用中文名稱
+categories:
+  人物與人像:
+    - "a photo of a person or people"
+    - "a portrait or selfie of a person"
+    - "a group photo of friends or family"
+  風景與自然:
+    - "a photo of natural landscape, mountain, ocean, sky, forest, or sunset"
+    - "scenic outdoor nature photography"
+  美食與飲料:
+    - "a photo of food, meal, dish, dessert, coffee, or drink"
+    - "delicious cuisine on a plate or table"
+  動物與寵物:
+    - "a photo of a dog, cat, bird, or cute animal"
+    - "wildlife or pet photography"
+  建築與街景:
+    - "a photo of city street, buildings, architecture, or urban scenery"
+    - "interior or exterior of a building"
+  文件與截圖:
+    - "a screenshot of a computer or phone screen, webpage, or app interface"
+    - "a photo of text document, presentation slide, receipt, or paper"
